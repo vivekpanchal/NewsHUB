@@ -5,56 +5,67 @@
     <string name="title_your_feed">My Feed</string>
     <string name="title_saved">Saved</string>
     <string name="title_search">Search</string>
-    <string name="title_mark_favorite">Mark Favorite</string>
     <string name="title_share">Share</string>
-    <string name="title_open_in_browser">View Story</string>
 
-    <string name="news_image_content_desc">News Headline Image</string>
-    <string name="date_label">Date</string>
-    <string name="author_label">Author</string>
-    <string name="description_label">Description</string>
 
-    <!-- Onboarding -->
-    <string name="splash_screen_choose_interests">Choose Your Interests:</string>
-    <string name="splash_screen_no_choices_selected">No choices selected yet</string>
+    <string name="internet_conn_not_available">You’re offline</string>
 
-    <string name="internet_conn_not_available">Connection Lost.</string>
-
-    <string name="removed_from_fav">Removed from Favorites</string>
-    <string name="added_to_fav">Added to Favorites</string>
+    <string name="removed_from_fav">Removed from saved</string>
+    <string name="added_to_fav">Saved</string>
     <string name="intent_action_open">Open with</string>
-    <string name="source_label">Source:</string>
-    <string name="toast_message_enter_search_text">Enter some text to be searched</string>
+    <string name="toast_message_enter_search_text">Type something to search for</string>
 
     <!-- Content descriptions -->
-    <string name="content_description_user_interest_image">Interest Type item image</string>
-    <string name="no_favorites_found">No Favorites</string>
-    <string name="no_search_results">No results found</string>
+    <string name="no_favorites_found">Nothing saved yet. Tap the bookmark on a story to keep it here</string>
+    <string name="no_search_results">Nothing found. Try fewer words, or pick a topic</string>
     <string name="no_stories_found">No stories in this category right now</string>
-    <string name="search_prompt_message">Search for news articles</string>
-    <string name="error_loading_feeds">Error occurred</string>
+    <string name="error_loading_feeds">Couldn’t load stories</string>
     <string name="error_network">No internet connection and nothing saved offline yet</string>
     <string name="error_unauthorized">News service rejected the API key</string>
     <string name="error_rate_limited">Too many requests. Try again later</string>
     <string name="splash_screen_img_desc">Image displaying a new paper</string>
-    <string name="loading_failed_image_content_desc">Error image when loading failed</string>
 
     <!-- Button text -->
     <string name="retry_btn_text">Retry</string>
-    <string name="search_query_hint">Enter search query here</string>
-    <string name="search_btn_label">Search</string>
-    <string name="splash_screen_next_btn">Next</string>
+    <string name="search_query_hint">Search stories</string>
+
+    <!-- Home -->
+    <string name="home_section_trending">Trending</string>
+    <string name="home_section_latest">Latest</string>
+    <string name="badge_breaking">Breaking</string>
+
+    <!-- Search -->
+    <string name="search_browse_topics">Browse topics</string>
+    <string name="search_clear">Clear search</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%1$d story about “%2$s”</item>
+        <item quantity="other">%1$d stories about “%2$s”</item>
+    </plurals>
+
+    <!-- Article -->
+    <string name="detail_back">Back</string>
+    <string name="detail_save">Save story</string>
+    <string name="detail_unsave">Remove from saved</string>
+    <string name="detail_byline">By %1$s</string>
+    <string name="detail_read_full_story">Read the full story</string>
+    <string name="detail_read_full_story_at">Read the full story at %1$s</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">What do you follow?</string>
+    <string name="onboarding_subtitle">Pick 3 topics to build your feed.</string>
+    <string name="onboarding_start">Start reading</string>
+    <plurals name="onboarding_remaining">
+        <item quantity="one">Pick %1$d more</item>
+        <item quantity="other">Pick %1$d more</item>
+    </plurals>
 
     <!-- Empty Data messages -->
-    <string name="no_description_message">No description available</string>
-    <string name="no_author_message">Author unknown</string>
-    <string name="no_source_available">Unknown source</string>
+    <string name="no_description_message">This source didn’t send a summary. Open the full story to read it.</string>
     <string name="appwidget_news_headline_text">News Headlines</string>
     <string name="appwidget_news_date_text">News Date</string>
     <string name="appwidget_image_desc">Widget news image</string>
-    <string name="userIntrestError">You cannot enter more than 3 choices</string>
-    <string name="numOfChoices">more choices to go!</string>
-    <string name="enter_Intrests">Enter your interest first!</string>
+    <string name="userIntrestError">That’s 3 already. Remove one to swap it</string>
+    <string name="enter_Intrests">Pick 3 topics first</string>
 
     <!-- Relative timestamps (DateFormatter.formatRelativeTime) -->
     <string name="date_relative_just_now">Just now</string>

@@ -1,187 +1,217 @@
 package com.vivekpanchal.newshub.ui.home
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import androidx.compose.ui.util.lerp
 import com.vivekpanchal.newshub.R
 import com.vivekpanchal.newshub.domain.model.Article
 import com.vivekpanchal.newshub.domain.model.stableKey
+import com.vivekpanchal.newshub.ui.common.ArticleMeta
+import com.vivekpanchal.newshub.ui.common.DETAIL_HERO_CORNER
 import com.vivekpanchal.newshub.ui.common.LiveBadge
+import com.vivekpanchal.newshub.ui.common.NewsImage
 import com.vivekpanchal.newshub.ui.common.PreviewSampleData
-import com.vivekpanchal.newshub.ui.common.PulseDot
-import com.vivekpanchal.newshub.ui.common.RankBadge
-import com.vivekpanchal.newshub.ui.theme.NewsHubExtraType
+import com.vivekpanchal.newshub.ui.common.ShimmerCompactItem
+import com.vivekpanchal.newshub.ui.common.aboveSharedImage
+import com.vivekpanchal.newshub.ui.common.sharedArticleImage
+import com.vivekpanchal.newshub.ui.common.shimmer
 import com.vivekpanchal.newshub.ui.theme.NewsHubPreviewSurface
 import com.vivekpanchal.newshub.ui.theme.NewsHubShapes
 import com.vivekpanchal.newshub.ui.theme.Spacing
-import com.vivekpanchal.newshub.util.formatRelativeTime
-import java.util.Locale
+import com.vivekpanchal.newshub.ui.theme.pressScale
+import com.vivekpanchal.newshub.util.isRecentEnoughToBeBreaking
+import kotlin.math.absoluteValue
+import kotlinx.collections.immutable.ImmutableList
 
-/** Eyebrow row for a Home section: mono uppercase label, optional pulsing dot for "live" sections. */
+private val LEAD_HEIGHT = 380.dp
+private val LEAD_CORNER = 28.dp
+
+/** How far [page] is from the settled position: 0 when centered, 1 when a full page away. */
+private fun PagerState.distanceTo(page: Int): Float =
+    ((currentPage - page) + currentPageOffsetFraction).absoluteValue.coerceAtMost(1f)
+
 @Composable
-fun HomeSectionHeader(
-    label: String,
-    modifier: Modifier = Modifier,
-    live: Boolean = false,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        modifier = modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-    ) {
-        if (live) PulseDot(color = MaterialTheme.colorScheme.primary, size = 6.dp)
-        Text(text = label.uppercase(Locale.ROOT), style = NewsHubExtraType.eyebrow, color = color)
-    }
+fun HomeSectionHeader(label: String, modifier: Modifier = Modifier) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = modifier
+            .padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.xl, bottom = Spacing.xs)
+            .semantics { heading() },
+    )
 }
 
-/** Horizontally scrolling row of compact [BreakingCard]s. */
+/** The day's lead stories: a swipeable stack where the next cover always peeks in from the edge. */
 @Composable
-fun BreakingCarousel(articles: List<Article>, onClick: (Article) -> Unit, modifier: Modifier = Modifier) {
-    LazyRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        contentPadding = PaddingValues(horizontal = Spacing.lg),
-    ) {
-        items(articles, key = { it.stableKey }) { article ->
-            BreakingCard(article = article, onClick = { onClick(article) })
+fun LeadCarousel(
+    articles: ImmutableList<Article>,
+    onClick: (Article) -> Unit,
+    modifier: Modifier = Modifier,
+    pagerState: PagerState = rememberPagerState { articles.size },
+) {
+    Column(modifier) {
+        HorizontalPager(
+            state = pagerState,
+            contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.xxl),
+            pageSpacing = Spacing.sm,
+            key = { articles[it].stableKey },
+        ) { page ->
+            LeadCard(
+                article = articles[page],
+                onClick = { onClick(articles[page]) },
+                modifier = Modifier.graphicsLayer {
+                    val distance = pagerState.distanceTo(page)
+                    scaleY = lerp(1f, 0.92f, distance)
+                    alpha = lerp(1f, 0.7f, distance)
+                },
+            )
+        }
+        if (articles.size > 1) {
+            PagerDots(pagerState, Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.md))
         }
     }
 }
 
 @Composable
-private fun BreakingCard(article: Article, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun LeadCard(article: Article, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
-            .width(180.dp)
-            .height(100.dp)
-            .clip(NewsHubShapes.medium)
-            .clickable(onClick = onClick),
+            .fillMaxWidth()
+            .height(LEAD_HEIGHT)
+            .pressScale(interactionSource)
+            .clip(NewsHubShapes.extraLarge)
+            .clickable(interactionSource, LocalIndication.current, onClick = onClick),
     ) {
-        AsyncImage(
-            model = article.imageUrl,
-            contentDescription = null,
-            placeholder = painterResource(R.drawable.loading),
-            error = painterResource(R.drawable.error_news_image),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
-        Box(
+        NewsImage(
+            article = article,
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colorStops = arrayOf(0f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.8f)),
-                    ),
-                ),
+                .sharedArticleImage(article, corner = LEAD_CORNER, otherCorner = DETAIL_HERO_CORNER),
         )
         Column(
-            modifier = Modifier.align(Alignment.BottomStart).padding(Spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.Bottom),
+            modifier = Modifier
+                .fillMaxSize()
+                .aboveSharedImage()
+                .clip(NewsHubShapes.extraLarge)
+                .background(
+                    Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f)),
+                )
+                .padding(Spacing.xl),
         ) {
-            LiveBadge(label = "LIVE")
+            if (isRecentEnoughToBeBreaking(article.publishedAt)) {
+                LiveBadge(label = stringResource(R.string.badge_breaking))
+            }
             Text(
                 text = article.headline,
                 color = Color.White,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 2,
+                style = MaterialTheme.typography.headlineMedium,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
             )
+            ArticleMeta(article, sourceColor = Color.White, timeColor = Color.White.copy(alpha = 0.8f))
         }
     }
 }
 
-/** Ranked row for the Trending rail: gold rank number, thumbnail, headline, source/time meta. */
+/** Dots that stretch into a bar as their page arrives, tracking the finger rather than the settled page. */
 @Composable
-fun TrendingRailItem(rank: Int, article: Article, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-        modifier = modifier
-            .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-    ) {
-        RankBadge(rank = rank, modifier = Modifier.width(28.dp))
-        AsyncImage(
-            model = article.imageUrl,
-            contentDescription = null,
-            placeholder = painterResource(R.drawable.loading),
-            error = painterResource(R.drawable.error_news_image),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)),
-        )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = article.headline,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 2,
+private fun PagerDots(pagerState: PagerState, modifier: Modifier = Modifier) {
+    val active = MaterialTheme.colorScheme.onBackground
+    val inactive = MaterialTheme.colorScheme.outline
+    val dot = 6.dp
+    val bar = 22.dp
+    val gap = 6.dp
+    val count = pagerState.pageCount
+    Canvas(modifier.size(width = (dot + gap) * (count - 1) + bar, height = dot)) {
+        var x = 0f
+        repeat(count) { page ->
+            val selection = 1f - pagerState.distanceTo(page)
+            val width = lerp(dot.toPx(), bar.toPx(), selection)
+            drawRoundRect(
+                color = lerp(inactive, active, selection),
+                topLeft = Offset(x, 0f),
+                size = Size(width, size.height),
+                cornerRadius = CornerRadius(size.height / 2),
             )
-            Text(
-                text = buildString {
-                    if (!article.newsSource.isNullOrBlank()) {
-                        append(article.newsSource.uppercase(Locale.ROOT))
-                        append(" · ")
-                    }
-                    append(formatRelativeTime(article.publishedAt).uppercase(Locale.ROOT))
-                },
-                style = NewsHubExtraType.eyebrow,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            x += width + gap.toPx()
         }
+    }
+}
+
+/** Loading state shaped like Home itself, so content settles in place instead of jumping. */
+@Composable
+fun HomeSkeleton(modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .padding(start = Spacing.lg, end = Spacing.xxl)
+                .fillMaxWidth()
+                .height(LEAD_HEIGHT)
+                .clip(NewsHubShapes.extraLarge)
+                .shimmer(),
+        )
+        Box(Modifier.height(Spacing.xl))
+        repeat(3) { ShimmerCompactItem() }
     }
 }
 
 @PreviewLightDark
 @Composable
 private fun HomeSectionHeaderPreview() {
-    NewsHubPreviewSurface {
-        Column {
-            HomeSectionHeader(label = "Breaking now", live = true)
-            HomeSectionHeader(label = "Trending now")
-        }
-    }
+    NewsHubPreviewSurface { HomeSectionHeader(label = "Trending") }
 }
 
 @PreviewLightDark
 @Composable
-private fun BreakingCarouselPreview() {
-    NewsHubPreviewSurface {
-        BreakingCarousel(articles = PreviewSampleData.breakingRail, onClick = {})
-    }
+private fun LeadCarouselPreview() {
+    NewsHubPreviewSurface { LeadCarousel(articles = PreviewSampleData.leadStories, onClick = {}) }
 }
 
 @PreviewLightDark
 @Composable
-private fun TrendingRailItemPreview() {
-    NewsHubPreviewSurface {
-        Column {
-            PreviewSampleData.trendingRail.forEachIndexed { index, article ->
-                TrendingRailItem(rank = index + 1, article = article, onClick = {})
-            }
-        }
-    }
+private fun PagerDotsPreview() {
+    NewsHubPreviewSurface { PagerDots(rememberPagerState { 5 }, Modifier.padding(Spacing.lg)) }
+}
+
+@PreviewLightDark
+@Composable
+private fun HomeSkeletonPreview() {
+    NewsHubPreviewSurface { HomeSkeleton() }
 }

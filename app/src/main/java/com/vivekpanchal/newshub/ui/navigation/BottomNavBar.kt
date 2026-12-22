@@ -6,8 +6,10 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,6 +57,11 @@ fun NewsHubBottomNavBar(navController: NavHostController) {
                 },
                 icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
                 label = { Text(stringResource(tab.labelRes)) },
+                // Wave marks the selected tab through the indicator; as label text it is too faint on Paper.
+                colors = NavigationBarItemDefaults.colors(
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    selectedIconColor = MaterialTheme.colorScheme.onSurface,
+                ),
             )
         }
     }

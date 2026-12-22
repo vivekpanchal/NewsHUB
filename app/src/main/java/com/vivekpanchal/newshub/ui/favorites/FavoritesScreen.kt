@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vivekpanchal.newshub.R
@@ -20,6 +19,7 @@ import com.vivekpanchal.newshub.ui.common.EmptyContent
 import com.vivekpanchal.newshub.ui.common.NewsListItem
 import com.vivekpanchal.newshub.ui.common.PreviewSampleData
 import com.vivekpanchal.newshub.ui.theme.NewsHubPreviewSurface
+import com.vivekpanchal.newshub.ui.theme.Spacing
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.collectLatest
 
@@ -51,10 +51,14 @@ private fun FavoritesContent(state: FavoritesState, onArticleClick: (Article) ->
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(8.dp),
+            contentPadding = PaddingValues(vertical = Spacing.sm),
         ) {
             items(state.articles, key = { it.stableKey }) { article ->
-                NewsListItem(article = article, onClick = { onArticleClick(article) })
+                NewsListItem(
+                    article = article,
+                    onClick = { onArticleClick(article) },
+                    modifier = Modifier.animateItem(),
+                )
             }
         }
     }

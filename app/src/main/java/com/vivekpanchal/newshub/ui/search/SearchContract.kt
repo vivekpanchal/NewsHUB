@@ -12,12 +12,15 @@ data class SearchState(
     val query: String = "",
     val isLoading: Boolean = false,
     val error: NewsError? = null,
-    val hasSearched: Boolean = false,
+    /** What the current results are for; null while browsing topics. Lags [query] during typing. */
+    val submittedQuery: String? = null,
     val articles: ImmutableList<Article> = persistentListOf(),
 ) : UiState
 
 sealed interface SearchIntent : UiIntent {
     data class QueryChanged(val query: String) : SearchIntent
+    data class TopicSelected(val topic: String) : SearchIntent
+    data object Clear : SearchIntent
     data object Search : SearchIntent
     data object Retry : SearchIntent
     data class ArticleClicked(val article: Article) : SearchIntent

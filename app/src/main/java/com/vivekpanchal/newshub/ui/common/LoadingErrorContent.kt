@@ -1,20 +1,22 @@
 package com.vivekpanchal.newshub.ui.common
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -30,9 +32,11 @@ fun ErrorContent(error: NewsError, onRetry: () -> Unit, modifier: Modifier = Mod
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Image(
-            painter = painterResource(R.drawable.confused),
-            contentDescription = stringResource(R.string.loading_failed_image_content_desc),
+        Icon(
+            imageVector = if (error == NewsError.Network) Icons.Filled.CloudOff else Icons.Filled.ErrorOutline,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(48.dp),
         )
         Text(
             text = stringResource(
@@ -47,7 +51,13 @@ fun ErrorContent(error: NewsError, onRetry: () -> Unit, modifier: Modifier = Mod
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(vertical = 16.dp),
         )
-        Button(onClick = onRetry) {
+        Button(
+            onClick = onRetry,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.onBackground,
+                contentColor = MaterialTheme.colorScheme.background,
+            ),
+        ) {
             Icon(Icons.Filled.Refresh, contentDescription = null)
             Text(text = stringResource(R.string.retry_btn_text), modifier = Modifier.padding(start = 8.dp))
         }

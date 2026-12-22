@@ -23,14 +23,14 @@ data class HomeState(
     val selectedCategory: String = HomeCategories.ALL.first(),
     val isLoading: Boolean = true,
     val error: NewsError? = null,
-    // No API exposes real engagement/trending metrics - breaking is a recency heuristic, trending
-    // is response order. Nothing here is a fabricated number (see NewsResult / DateFormatter).
-    val breakingArticles: ImmutableList<Article> = persistentListOf(),
+    // No API exposes real engagement/trending metrics - lead puts just-published stories first and
+    // trending is response order (see deriveHomeSections). A story appears in one section only.
+    val leadArticles: ImmutableList<Article> = persistentListOf(),
     val trendingArticles: ImmutableList<Article> = persistentListOf(),
     val feedArticles: ImmutableList<Article> = persistentListOf(),
 ) : UiState {
     val isEmpty: Boolean
-        get() = breakingArticles.isEmpty() && trendingArticles.isEmpty() && feedArticles.isEmpty()
+        get() = leadArticles.isEmpty() && trendingArticles.isEmpty() && feedArticles.isEmpty()
 }
 
 sealed interface HomeIntent : UiIntent {
