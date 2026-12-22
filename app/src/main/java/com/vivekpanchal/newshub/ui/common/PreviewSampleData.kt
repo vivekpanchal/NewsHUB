@@ -49,6 +49,10 @@ internal object PreviewSampleData {
 
     val articles = listOf(breakingArticle, trendingArticle, standardArticle, longHeadlineArticle)
     val articlesImmutable = articles.toPersistentList()
-    val trendingRail = persistentListOf(trendingArticle, standardArticle, longHeadlineArticle)
-    val breakingRail = persistentListOf(breakingArticle, trendingArticle)
+    val leadStories = persistentListOf(breakingArticle, longHeadlineArticle)
+    val trendingRail = persistentListOf(trendingArticle, standardArticle)
+    val feedStories = persistentListOf(
+        breakingArticle.copy(headline = "Monsoon refills reservoirs across Maharashtra", newsUrl = "https://example.com/monsoon"),
+        trendingArticle.copy(headline = "Chess prodigy, 14, becomes youngest world finalist", newsUrl = "https://example.com/chess"),
+    )
 }

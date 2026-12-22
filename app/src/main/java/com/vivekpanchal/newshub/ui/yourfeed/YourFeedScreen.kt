@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,10 +17,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vivekpanchal.newshub.domain.model.Article
 import com.vivekpanchal.newshub.ui.common.CategoryChipRow
 import com.vivekpanchal.newshub.ui.common.ErrorContent
-import com.vivekpanchal.newshub.ui.common.NewsListItem
 import com.vivekpanchal.newshub.ui.common.PreviewSampleData
 import com.vivekpanchal.newshub.ui.common.ShimmerFeedList
+import com.vivekpanchal.newshub.ui.common.storyFeed
 import com.vivekpanchal.newshub.ui.theme.NewsHubPreviewSurface
+import com.vivekpanchal.newshub.ui.theme.Spacing
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.collectLatest
 
@@ -70,11 +70,9 @@ private fun YourFeedContent(
             state.error != null -> ErrorContent(error = state.error, onRetry = onRetry)
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(8.dp),
+                contentPadding = PaddingValues(bottom = Spacing.sm),
             ) {
-                items(state.articles) { article ->
-                    NewsListItem(article = article, onClick = { onArticleClick(article) })
-                }
+                storyFeed(state.articles, onArticleClick)
             }
         }
     }

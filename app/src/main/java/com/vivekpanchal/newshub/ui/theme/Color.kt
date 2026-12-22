@@ -32,4 +32,17 @@ object NewsHubColors {
     val OnSignal = Color(0xFFFFFFFF)
     val OnWave = Color(0xFF06231F)
     val OnGold = Color(0xFF231705)
+
+    /** Gold is unreadable on Paper; light theme uses this deeper cut for rank numerals. */
+    val GoldDeep = Color(0xFF96610F)
+
+    /** Deep fills for story artwork and topic tiles. All dark enough to carry white text. */
+    val Plates = listOf(
+        Color(0xFF1D4F4A),
+        Color(0xFF7D2C1E),
+        Color(0xFF2C3E5C),
+        Color(0xFF6A4712),
+        Color(0xFF50304F),
+        Color(0xFF38502B),
+    )
 }

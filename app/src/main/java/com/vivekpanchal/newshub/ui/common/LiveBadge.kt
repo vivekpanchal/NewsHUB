@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.vivekpanchal.newshub.ui.theme.NewsHubExtraType
 import com.vivekpanchal.newshub.ui.theme.NewsHubPreviewSurface
 import com.vivekpanchal.newshub.ui.theme.Spacing
 import com.vivekpanchal.newshub.ui.theme.isReducedMotionEnabled
@@ -54,7 +53,7 @@ fun PulseDot(color: Color, modifier: Modifier = Modifier, size: Dp = 6.dp) {
     )
 }
 
-/** Pill badge for "BREAKING" / "LIVE" tags - mono eyebrow type, pulsing dot, Signal-colored by default. */
+/** Pill badge for "Breaking" / "Live" tags - pulsing dot, Signal-colored by default. */
 @Composable
 fun LiveBadge(
     label: String,
@@ -71,7 +70,7 @@ fun LiveBadge(
             .padding(horizontal = Spacing.sm, vertical = 4.dp),
     ) {
         PulseDot(color = contentColor, size = 5.dp)
-        Text(text = label, style = NewsHubExtraType.eyebrow, color = contentColor)
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = contentColor)
     }
 }
 
@@ -83,8 +82,8 @@ private fun LiveBadgePreview() {
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             modifier = Modifier.padding(Spacing.lg),
         ) {
-            LiveBadge(label = "BREAKING")
-            LiveBadge(label = "LIVE")
+            LiveBadge(label = "Breaking")
+            LiveBadge(label = "Live")
         }
     }
 }

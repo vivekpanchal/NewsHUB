@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 
 // Role mapping: primary = Signal (breaking/live/urgent - the thing that says "now"),
 // secondary = Wave (trending/viral/active-selection), tertiary = Gold (rank numbers, sparing use).
+// surfaceContainer backs the bottom bar; left unset it falls back to Material's stock lavender.
 // error reuses Signal - both are "needs attention" in this app's vocabulary.
 private val LightColors = lightColorScheme(
     primary = NewsHubColors.Signal,
@@ -19,13 +20,14 @@ private val LightColors = lightColorScheme(
     onSecondary = NewsHubColors.OnWave,
     secondaryContainer = NewsHubColors.Wave.copy(alpha = 0.16f),
     onSecondaryContainer = NewsHubColors.Ink,
-    tertiary = NewsHubColors.Gold,
-    onTertiary = NewsHubColors.OnGold,
+    tertiary = NewsHubColors.GoldDeep,
+    onTertiary = Color.White,
     background = NewsHubColors.Paper,
     onBackground = NewsHubColors.Ink,
     surface = NewsHubColors.SurfaceLight,
     onSurface = NewsHubColors.Ink,
     surfaceVariant = NewsHubColors.SurfaceVariantLight,
+    surfaceContainer = NewsHubColors.SurfaceLight,
     onSurfaceVariant = NewsHubColors.TextDimLight,
     outline = NewsHubColors.OutlineLight,
     outlineVariant = NewsHubColors.OutlineLight,
@@ -51,6 +53,7 @@ private val DarkColors = darkColorScheme(
     surface = NewsHubColors.SurfaceDark,
     onSurface = NewsHubColors.TextDark,
     surfaceVariant = NewsHubColors.SurfaceVariantDark,
+    surfaceContainer = NewsHubColors.SurfaceDark,
     onSurfaceVariant = NewsHubColors.TextDimDark,
     outline = NewsHubColors.OutlineDark,
     outlineVariant = NewsHubColors.OutlineDark,

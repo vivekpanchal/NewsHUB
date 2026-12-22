@@ -4,11 +4,12 @@ import com.vivekpanchal.newshub.data.remote.NewsApi
 import com.vivekpanchal.newshub.data.remote.dto.ArticleDto
 import com.vivekpanchal.newshub.data.remote.dto.NewsHeadlineResponseDto
 import com.vivekpanchal.newshub.domain.model.Article
-import retrofit2.Response
+import com.vivekpanchal.newshub.domain.model.stableKey
 import java.io.IOException
-import kotlin.coroutines.cancellation.CancellationException
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
+import retrofit2.Response
 
 interface NewsRepository {
     suspend fun getTopHeadlines(country: String = "in"): NewsResult
@@ -50,7 +51,8 @@ class NewsRepositoryImpl @Inject constructor(
             )
         }
         val articles = response.body()?.articles ?: return NewsResult.Error(NewsError.Unknown)
-        return NewsResult.Success(articles.map { it.toDomain() })
+        // NewsAPI repeats syndicated stories; every list keys its items on stableKey, which must be unique.
+        return NewsResult.Success(articles.map { it.toDomain() }.distinctBy { it.stableKey })
     }
 
     private companion object {

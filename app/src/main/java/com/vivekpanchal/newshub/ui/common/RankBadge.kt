@@ -9,16 +9,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.vivekpanchal.newshub.ui.theme.NewsHubExtraType
 import com.vivekpanchal.newshub.ui.theme.NewsHubPreviewSurface
 
-/** Gold rank number for the Trending rail - "01", "02", ... - used sparingly, per the design system. */
+/** Gold serif rank numeral for the Trending list - used sparingly, per the design system. */
 @Composable
 fun RankBadge(rank: Int, modifier: Modifier = Modifier) {
     Text(
-        text = rank.coerceIn(1, 99).toString().padStart(2, '0'),
-        style = NewsHubExtraType.data.copy(fontSize = 16.sp),
+        text = rank.toString(),
+        style = MaterialTheme.typography.headlineMedium,
         color = MaterialTheme.colorScheme.tertiary,
         modifier = modifier,
     )

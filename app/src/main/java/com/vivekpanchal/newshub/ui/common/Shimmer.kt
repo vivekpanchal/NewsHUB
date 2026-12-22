@@ -10,14 +10,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,8 +25,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.vivekpanchal.newshub.ui.theme.NewsHubPreviewSurface
+import com.vivekpanchal.newshub.ui.theme.NewsHubShapes
+import com.vivekpanchal.newshub.ui.theme.Spacing
 import com.vivekpanchal.newshub.ui.theme.isReducedMotionEnabled
 
 /** Shimmering skeleton fill - stands in for a loading card/thumbnail instead of a spinner. */
@@ -56,57 +58,51 @@ fun Modifier.shimmer(): Modifier {
     return this.background(brush)
 }
 
-/** Skeleton placeholder shaped like [com.vivekpanchal.newshub.ui.common.NewsListItem] - for feed loading states. */
+/** Skeleton shaped like [NewsListItem]: wide image, then two headline lines. */
 @Composable
 fun ShimmerFeedCard(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 4.dp)
-            .height(250.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .shimmer(),
-    )
-}
-
-/** A handful of stacked [ShimmerFeedCard]s, for the initial feed-loading state. */
-@Composable
-fun ShimmerFeedList(modifier: Modifier = Modifier, count: Int = 4) {
-    Column(modifier = modifier.fillMaxSize().padding(PaddingValues(8.dp))) {
-        repeat(count) { ShimmerFeedCard() }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.md),
+    ) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(NewsHubShapes.large).shimmer())
+        ShimmerLine(widthFraction = 0.95f, height = 20.dp)
+        ShimmerLine(widthFraction = 0.6f, height = 20.dp)
     }
 }
 
-/** Skeleton row shaped like a compact rank/thumbnail list item - for the Trending rail loading state. */
+/** Skeleton shaped like [NewsCompactItem]. */
 @Composable
-fun ShimmerRailItem(modifier: Modifier = Modifier) {
+fun ShimmerCompactItem(modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.md),
     ) {
-        Box(
-            modifier = Modifier.width(56.dp).height(56.dp).clip(RoundedCornerShape(12.dp)).shimmer(),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(modifier = Modifier.width(180.dp).height(14.dp).clip(RoundedCornerShape(4.dp)).shimmer())
-            Box(modifier = Modifier.width(100.dp).height(10.dp).clip(RoundedCornerShape(4.dp)).shimmer())
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.weight(1f)) {
+            ShimmerLine(widthFraction = 1f, height = 16.dp)
+            ShimmerLine(widthFraction = 0.8f, height = 16.dp)
+            ShimmerLine(widthFraction = 0.4f, height = 12.dp)
         }
+        Box(Modifier.size(88.dp).clip(NewsHubShapes.medium).shimmer())
+    }
+}
+
+@Composable
+private fun ShimmerLine(widthFraction: Float, height: Dp) {
+    Box(Modifier.fillMaxWidth(widthFraction).height(height).clip(NewsHubShapes.extraSmall).shimmer())
+}
+
+/** Loading state for a story feed; matches the shape of the feed that replaces it. */
+@Composable
+fun ShimmerFeedList(modifier: Modifier = Modifier, compactCount: Int = 4) {
+    Column(modifier.fillMaxSize()) {
+        ShimmerFeedCard()
+        repeat(compactCount) { ShimmerCompactItem() }
     }
 }
 
 @PreviewLightDark
 @Composable
 private fun ShimmerFeedListPreview() {
-    NewsHubPreviewSurface { ShimmerFeedList(count = 2) }
-}
-
-@PreviewLightDark
-@Composable
-private fun ShimmerRailItemPreview() {
-    NewsHubPreviewSurface {
-        Column(modifier = Modifier.padding(16.dp)) {
-            ShimmerRailItem()
-            ShimmerRailItem()
-        }
-    }
+    NewsHubPreviewSurface { ShimmerFeedList(compactCount = 2) }
 }
